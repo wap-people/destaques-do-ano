@@ -1,5 +1,5 @@
 // Utilitários compartilhados pelas três páginas.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=20261215a';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=20261215b';
 
 export function criarCliente({ comLogin = false } = {}) {
   if (!window.supabase) throw new Error('Biblioteca do Supabase não carregou.');
@@ -59,6 +59,7 @@ export function icone(nome) {
     voltar: ['M19 12H5', 'm12 19-7-7 7-7'],
     sair: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'm16 17 5-5-5-5', 'M21 12H9'],
     upload: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm17 8-5-5-5 5', 'M12 3v12'],
+    download: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm7 10 5 5 5-5', 'M12 15V3'],
     alerta: ['M12 9v4', 'M12 17h.01', 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'],
     trofeu: ['M6 9H4.5a2.5 2.5 0 0 1 0-5H6', 'M18 9h1.5a2.5 2.5 0 0 0 0-5H18', 'M4 22h16', 'M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22', 'M14 14.7V17c0 .6.5 1 1 1.2 1.2.6 2 2 2 3.8', 'M18 2H6v7a6 6 0 0 0 12 0V2z'],
   };

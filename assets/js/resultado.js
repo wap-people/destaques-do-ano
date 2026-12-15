@@ -1,6 +1,6 @@
 // Painel de apuração (comissão). Polling de 30 s, sem Realtime.
-import { criarCliente, rpc, h, $, limpar, icone, toast, fmtDataHora, fmtData, fmtNum, nomeBonito, baixarArquivo, csv, carregando, EMPRESAS, abasLiquidas } from './comum.js?v=20261215a';
-import { exigirLogin, botaoSair } from './auth.js?v=20261215a';
+import { criarCliente, rpc, h, $, limpar, icone, toast, fmtDataHora, fmtData, fmtNum, nomeBonito, baixarArquivo, csv, carregando, EMPRESAS, abasLiquidas } from './comum.js?v=20261215b';
+import { exigirLogin, botaoSair } from './auth.js?v=20261215b';
 
 const app = $('#app');
 const cliente = criarCliente({ comLogin: true });

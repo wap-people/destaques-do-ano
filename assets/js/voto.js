@@ -4,7 +4,7 @@ import {
   cpfValido, mascaraCpf, mascaraData, dataBrParaIso, soDigitos,
   fmtDataHora, nomeBonito, iniciais, chave, CORES_CATEGORIA, abasLiquidas, sairBolha,
   animar, pulsar, confete,
-} from './comum.js?v=20261215a';
+} from './comum.js?v=20261215b';
 
 const REGRAS = 'A votação é exclusiva para colaboradores efetivos. ' +
   'Colaboradores temporários ou terceiros não podem participar. Cada colaborador pode escolher até três pessoas ' +

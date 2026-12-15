@@ -2,8 +2,8 @@
 import {
   criarCliente, rpc, h, $, limpar, icone, toast, confirmar, carregando,
   fmtDataHora, fmtNum, nomeBonito, chave, soDigitos, EMPRESAS, abasLiquidas,
-} from './comum.js?v=20261215a';
-import { exigirLogin, botaoSair } from './auth.js?v=20261215a';
+} from './comum.js?v=20261215b';
+import { exigirLogin, botaoSair } from './auth.js?v=20261215b';
 
 const app = $('#app');
 const cliente = criarCliente({ comLogin: true });
@@ -46,6 +46,69 @@ const CAMPOS_HIPO = [
   { k: 'matricula', rot: 'Matrícula', sin: ['matricula', 'chapa', 'registro'] },
   { k: 'nome', rot: 'Nome (só para conferência)', sin: ['nome', 'nome completo', 'colaborador'] },
 ];
+
+// ------------------------------------------------------------------ Modelos de planilha
+// Gerados no navegador (nada de .xlsx no repositório, que é público e bloqueia planilhas).
+// Os cabeçalhos são exatamente os nomes que o mapeamento automático reconhece.
+const MODELOS = {
+  ativos: {
+    arquivo: 'modelo-base-de-ativos.xlsx',
+    campos: CAMPOS_ATIVOS,
+    larguras: [16, 36, 20, 20, 24, 12, 28, 28, 18, 16],
+    instrucoes: [
+      ['Modelo: base de colaboradores ativos'],
+      [],
+      ['Coluna', 'Obrigatória?', 'Como preencher'],
+      ['CPF', 'Sim', '11 dígitos. Pode ter pontos e traço. Formate a coluna como Texto para não perder zeros à esquerda.'],
+      ['Nome', 'Sim', 'Nome completo.'],
+      ['Data de nascimento', 'Sim', 'dd/mm/aaaa. É usada com o CPF para o colaborador entrar na votação.'],
+      ['Data de admissão', 'Sim', 'dd/mm/aaaa. Define as categorias Vim para ficar (01/12/2025 a 01/12/2026) e Colaborador de Ouro (até 01/12/2026).'],
+      ['Unidade', 'Sim', 'Local de trabalho. Na WAP, Home Office, Externo, Afonso Pena e Antonio Singer contam como Matriz.'],
+      ['Matrícula', 'Não', 'Recomendada: permite importar a lista High Potential pela matrícula.'],
+      ['Cargo', 'Não', 'Cargos com "aprendiz" ou "estagiário" ficam fora da votação.'],
+      ['Setor', 'Não', 'Setor com "ApInvalidez" ou "aposentado" fica fora da votação.'],
+      ['Vínculo', 'Não', 'Em branco = efetivo. Temporário, terceiro, PJ, autônomo, estagiário e aprendiz ficam fora da votação.'],
+      ['Situação', 'Não', 'Desligado, demitido, rescisão, inativo ou falecido = marcado como desligado.'],
+      [],
+      ['Regras da importação'],
+      ['• Envie a base COMPLETA de ativos da empresa. Quem já está no sistema e não vier na planilha é marcado como desligado (nada é apagado).'],
+      ['• Uma linha por colaborador, sem linhas de total. CPF repetido é ignorado.'],
+      ['• Os nomes das colunas podem ser outros: na importação você confere e ajusta o mapeamento.'],
+      ['• O arquivo é lido só no navegador. Não salve planilhas com dados pessoais no repositório.'],
+    ],
+  },
+  hipo: {
+    arquivo: 'modelo-lista-high-potential.xlsx',
+    campos: CAMPOS_HIPO,
+    larguras: [16, 12, 36],
+    instrucoes: [
+      ['Modelo: lista High Potential 2026'],
+      [],
+      ['Coluna', 'Obrigatória?', 'Como preencher'],
+      ['CPF', 'CPF ou Matrícula', '11 dígitos. Formate a coluna como Texto. É a forma mais segura de identificar a pessoa.'],
+      ['Matrícula', 'CPF ou Matrícula', 'Usada quando não há CPF. Precisa ser única na base de ativos.'],
+      ['Nome', 'Não', 'Só para conferência na prévia.'],
+      [],
+      ['Regras da importação'],
+      ['• Importe antes a base de ativos da mesma empresa: a lista só encontra quem já está na base.'],
+      ['• A nova lista SUBSTITUI a anterior.'],
+      ['• Quem estiver na lista mas for inelegível (aprendiz, desligado etc.) aparece na prévia e não entra na categoria.'],
+    ],
+  },
+};
+
+function baixarModelo(tipo) {
+  if (!window.XLSX) { toast('A biblioteca de planilhas não carregou. Atualize a página.'); return; }
+  const m = MODELOS[tipo];
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([m.campos.map((c) => c.k === 'nome' ? 'Nome' : c.rot)]);
+  ws['!cols'] = m.larguras.map((wch) => ({ wch }));
+  XLSX.utils.book_append_sheet(wb, ws, 'Dados');
+  const inst = XLSX.utils.aoa_to_sheet(m.instrucoes);
+  inst['!cols'] = [{ wch: 22 }, { wch: 18 }, { wch: 100 }];
+  XLSX.utils.book_append_sheet(wb, inst, 'Instruções');
+  XLSX.writeFile(wb, m.arquivo);
+}
 
 // ------------------------------------------------------------------ Excel
 function paraIso(v) {
@@ -106,7 +169,7 @@ function montarLinhas(aba, mapa, campos) {
 }
 
 // ------------------------------------------------------------------ fluxo de importação genérico
-function fluxoImportacao({ titulo, descricao, campos, rpcNome, renderPrevia }) {
+function fluxoImportacao({ titulo, descricao, campos, rpcNome, renderPrevia, modelo }) {
   const area = h('div', { class: 'stack' });
   const input = h('input', { type: 'file', accept: '.xlsx,.xls,.csv', hidden: true });
   const drop = h('label', { class: 'dropzone', tabindex: 0 },
@@ -185,7 +248,10 @@ function fluxoImportacao({ titulo, descricao, campos, rpcNome, renderPrevia }) {
     desenharMapa();
   }
 
-  return h('section', { class: 'glass panel stack' }, h('h2', {}, titulo), h('p', { class: 'muted' }, descricao), drop, area);
+  const btnModelo = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => baixarModelo(modelo) }, icone('download'), 'Baixar modelo de planilha');
+  return h('section', { class: 'glass panel stack' },
+    h('div', { class: 'row' }, h('h2', {}, titulo), h('span', { class: 'spacer' }), btnModelo),
+    h('p', { class: 'muted' }, descricao), drop, area);
 }
 
 function kpi(rot, valor, cls = '') { return h('div', { class: 'kpi ' + cls }, h('div', { class: 'label' }, rot), h('div', { class: 'v' }, fmtNum(valor))); }
@@ -333,10 +399,10 @@ function render() {
   const abas = [
     ['painel', 'Painel', abaPainel],
     ['ativos', 'Base de ativos', () => fluxoImportacao({
-      titulo: `Importar base de ativos · ${nomeEmpresa()}`, campos: CAMPOS_ATIVOS, rpcNome: 'importar_ativos', renderPrevia: previaAtivos,
+      titulo: `Importar base de ativos · ${nomeEmpresa()}`, campos: CAMPOS_ATIVOS, rpcNome: 'importar_ativos', renderPrevia: previaAtivos, modelo: 'ativos',
       descricao: 'Envie a planilha completa de colaboradores ativos. Quem já está no banco e não vier na planilha será marcado como desligado (nada é apagado). Pode ser reimportada durante a votação.' })],
     ['hipo', 'High Potential', () => fluxoImportacao({
-      titulo: `Importar lista High Potential 2026 · ${nomeEmpresa()}`, campos: CAMPOS_HIPO, rpcNome: 'importar_hipo', renderPrevia: previaHipo,
+      titulo: `Importar lista High Potential 2026 · ${nomeEmpresa()}`, campos: CAMPOS_HIPO, rpcNome: 'importar_hipo', renderPrevia: previaHipo, modelo: 'hipo',
       descricao: 'Planilha com os participantes do programa (por CPF ou matrícula). A lista substitui a anterior.' })],
     ['config', 'Configuração', abaConfig],
     ['historico', 'Histórico', abaHistorico],
