@@ -2,8 +2,8 @@
 import {
   criarCliente, rpc, h, $, limpar, icone, toast, confirmar, carregando,
   fmtDataHora, fmtNum, nomeBonito, chave, soDigitos, EMPRESAS, abasLiquidas,
-} from './comum.js?v=20261124e';
-import { exigirLogin, botaoSair } from './auth.js?v=20261124e';
+} from './comum.js?v=20261215a';
+import { exigirLogin, botaoSair } from './auth.js?v=20261215a';
 
 const app = $('#app');
 const cliente = criarCliente({ comLogin: true });
@@ -311,7 +311,7 @@ function abaConfig() {
       h('div', { class: 'field' }, h('label', { for: 'cfg-fim' }, 'Fim (horário de Brasília)'), fim)),
     h('label', { class: 'row', for: 'cfg-auto' }, auto, 'Permitir votar em si mesmo (padrão: não)'),
     c.status === 'aberta' ? h('p', { class: 'muted small' }, 'A regra de auto-voto não pode mudar com a votação aberta.') : null,
-    h('p', { class: 'muted small' }, `Data de corte: ${c.data_corte.split('-').reverse().join('/')} · Vim para ficar: admitidos desde ${c.vim_para_ficar_desde.split('-').reverse().join('/')} · Máximo por categoria: ${c.max_por_categoria}`),
+    h('p', { class: 'muted small' }, `Corte de admissão (Vim para ficar e Colaborador de Ouro): ${c.data_corte.split('-').reverse().join('/')} · Vim para ficar: admitidos desde ${c.vim_para_ficar_desde.split('-').reverse().join('/')} · Máximo por categoria: ${c.max_por_categoria}`),
     h('div', { class: 'row row-end' }, btn)));
 }
 

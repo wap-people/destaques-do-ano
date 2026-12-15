@@ -12,16 +12,16 @@ Votação **anônima** dos *Destaques do Ano 2026* para duas empresas do grupo, 
 com votações separadas (base, lista HiPo, status, período e apuração próprios).
 
 - **Quem vota:** colaborador ativo e elegível da própria empresa, identificado por **CPF + data de nascimento**. Vota uma única vez.
-- **Quem não vota nem recebe voto:** aprendiz, estagiário, temporário, admitido depois da data de corte (30/11/2026), desligado e aposentado por invalidez (ApInvalidez).
+- **Quem não vota nem recebe voto:** aprendiz, estagiário, temporário, terceiro, desligado e aposentado por invalidez (ApInvalidez). **Não há data de corte para votar** (decisão de 15/12/2026).
 - **Cédula:** até **3 indicações por categoria**, sem votar em si mesmo (configurável).
 - **Categorias** (mesmos textos nas duas empresas):
 
 | Código | Nome | Escopo | Quem pode receber voto |
 |---|---|---|---|
-| `VIM_PARA_FICAR` | Vim para ficar | unidade | admitidos entre 01/12/2025 e 30/11/2026 |
+| `VIM_PARA_FICAR` | Vim para ficar | unidade | admitidos entre 01/12/2025 e 01/12/2026 |
 | `LIDERANCA` | Liderança Inspiradora | unidade | todos os elegíveis |
 | `PATROCINADOR` | Patrocinador da Mudança | unidade | todos os elegíveis |
-| `OURO` | Colaborador de Ouro | geral | todos os elegíveis |
+| `OURO` | Colaborador de Ouro | geral | elegíveis admitidos até 01/12/2026 |
 | `HIPO` | High Potential | geral | só quem está na lista High Potential 2026 |
 
 - **Escopo "unidade":** o eleitor só vê colegas da mesma unidade. Na WAP, Antonio Singer, Afonso Pena, Externo e Home Office contam como **Matriz**. Essa regra não vale para a Freso.
@@ -81,7 +81,7 @@ O front publicado é a versão `20261124a`, com o combo de efeitos Liquid Glass.
 - [ ] Importar a lista High Potential de cada empresa.
 - [ ] Confirmar com o RH as premissas adotadas:
   - a Freso usa as mesmas categorias e textos;
-  - a data de corte é 30/11/2026;
+  - a data de corte (01/12/2026) vale só para Vim para ficar e Colaborador de Ouro; para votar não há corte;
   - "vira Matriz" vale só para a WAP.
 - [ ] Um ou dois dias antes de 09/12, conferir se o projeto Supabase não foi pausado (o plano Free pausa após 7 dias sem uso). O keep-alive diário (seção 4, "Automação") deve evitar a pausa; basta ver se a última execução na aba Actions ficou verde.
 - [ ] Cadastrar os segredos `SUPABASE_DB_URL` e `BACKUP_SENHA` no GitHub para ligar o backup diário (seção 4, "Automação").
@@ -121,7 +121,7 @@ O pacote de continuidade (enviado à parte, fora do git) traz três arquivos:
 Os nomes com `.local.` e a pasta `.claude/` são ignorados pelo git de propósito.
 
 ### Publicar uma alteração no front
-1. Mudou JS ou CSS? Troque a versão `?v=AAAAMMDDx` em **todos** os lugares: os imports de `assets/js/*.js`, o `<script type="module">` e os `<link>` de CSS de cada HTML. O valor é o mesmo em todos. A versão atual é `20261124e`.
+1. Mudou JS ou CSS? Troque a versão `?v=AAAAMMDDx` em **todos** os lugares: os imports de `assets/js/*.js`, o `<script type="module">` e os `<link>` de CSS de cada HTML. O valor é o mesmo em todos. A versão atual é `20261215a`.
 2. Faça commit e push na `main`. O Pages publica em cerca de 1 minuto.
 3. Confira o site publicado (a versão nova deve carregar) nos temas claro e escuro e no celular.
 

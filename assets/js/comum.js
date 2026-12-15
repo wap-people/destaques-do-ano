@@ -1,5 +1,5 @@
 // Utilitários compartilhados pelas três páginas.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=20261124e';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=20261215a';
 
 export function criarCliente({ comLogin = false } = {}) {
   if (!window.supabase) throw new Error('Biblioteca do Supabase não carregou.');

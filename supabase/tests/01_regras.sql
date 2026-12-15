@@ -40,7 +40,8 @@ create function pg_temp.planilha(sem text default null) returns jsonb language s
     (12, 'LUCAS LIMA',     '1980-01-02', '2015-01-01', 'Matriz',               'ANALISTA',       null),
     (13, 'MARIA MOURA',    '1980-01-03', '2015-01-01', 'Matriz',               'ANALISTA',       null),
     (14, 'NINA NUNES',     '1980-01-04', '2015-01-01', 'Matriz',               'ANALISTA',       null),
-    (15, 'OTAVIO OLIVEIRA','1960-01-05', '2010-01-01', 'WAP - SERRA',          'OPERADOR',       null)
+    (15, 'OTAVIO OLIVEIRA','1960-01-05', '2010-01-01', 'WAP - SERRA',          'OPERADOR',       null),
+    (16, 'RUI ROCHA',      '1999-12-20', '2026-12-10', 'Matriz',               'ANALISTA',       null)
   ) as t(n, nome, nasc, adm, unidade, cargo, vinculo)
   cross join lateral (select jsonb_build_object(
       'cpf', pg_temp.cpf(n), 'nome', nome, 'nascimento', nasc, 'admissao', adm,
@@ -79,18 +80,18 @@ declare r jsonb;
 begin
   perform pg_temp.como_admin();
   r := public.importar_ativos('WAP', pg_temp.planilha(), true);
-  assert (r->>'novos')::int = 15, 'simulação: novos=' || (r->>'novos');
+  assert (r->>'novos')::int = 16, 'simulação: novos=' || (r->>'novos');
   assert not exists (select 1 from public.pessoas), 'simulação gravou dados';
   r := public.importar_ativos('WAP', pg_temp.planilha(), false);
-  assert (select count(*) from public.pessoas where empresa = 'WAP') = 15, 'import WAP';
-  assert (r->>'inelegiveis')::int = 4, 'inelegíveis (aprendiz, após corte, temporário, ApInvalidez): ' || (r->>'inelegiveis');
+  assert (select count(*) from public.pessoas where empresa = 'WAP') = 16, 'import WAP';
+  assert (r->>'inelegiveis')::int = 3, 'inelegíveis (aprendiz, temporário, ApInvalidez; sem data de corte): ' || (r->>'inelegiveis');
   assert (select motivo_inelegivel from public.pessoas where nome = 'OTAVIO OLIVEIRA') = 'Aposentadoria por invalidez', 'ApInvalidez';
   r := public.importar_hipo('WAP', jsonb_build_array(jsonb_build_object('cpf', pg_temp.cpf(1)), jsonb_build_object('matricula', '1006'), jsonb_build_object('cpf', pg_temp.cpf(8))), false);
   assert (r->>'encontrados')::int = 3, 'hipo encontrados';
   assert jsonb_array_length(r->'lista_nao_elegiveis') = 1, 'hipo avisa o aprendiz';
   r := public.importar_ativos('FRESO', pg_temp.planilha_freso(), false);
   assert (r->>'novos')::int = 4 and (r->>'desligados')::int = 0, 'import Freso ' || r::text;
-  assert (select count(*) from public.pessoas where empresa = 'WAP' and ativo) = 15, 'import Freso mexeu na WAP';
+  assert (select count(*) from public.pessoas where empresa = 'WAP' and ativo) = 16, 'import Freso mexeu na WAP';
   assert (select unidade from public.pessoas where nome = 'RITA RAMOS') = 'Home Office', 'Freso: Home Office não vira Matriz';
   assert (select unidade from public.pessoas where nome = 'PEDRO PRADO') = 'Fabrica', 'Freso: prefixo';
   begin perform public.importar_ativos('XPTO', pg_temp.planilha(), true); assert false, 'empresa inválida aceita';
@@ -125,7 +126,9 @@ begin
   r := public.iniciar_votacao('WAP', pg_temp.cpf(999), '1990-01-10'); assert r->>'mensagem' = g, '2: fora da base';
   r := public.iniciar_votacao('WAP', pg_temp.cpf(2), '2000-01-01');   assert r->>'mensagem' = g, '2: nascimento';
   r := public.iniciar_votacao('WAP', pg_temp.cpf(8), '2008-08-17');   assert r->>'mensagem' = g, '2: aprendiz';
-  r := public.iniciar_votacao('WAP', pg_temp.cpf(9), '1997-09-18');   assert r->>'mensagem' = g, '2: após corte';
+  r := public.iniciar_votacao('WAP', pg_temp.cpf(9), '1997-09-18');   assert (r->>'ok')::boolean, '2: admitido em 01/12 deveria votar ' || r::text;
+  r := public.iniciar_votacao('WAP', pg_temp.cpf(16), '1999-12-20');  assert (r->>'ok')::boolean, '2: sem data de corte para votar ' || r::text;
+  delete from public.sessoes_voto where true;
   r := public.iniciar_votacao('WAP', pg_temp.cpf(10), '1998-10-19');  assert r->>'mensagem' = g, '2: temporário';
   r := public.iniciar_votacao('WAP', pg_temp.cpf(15), '1960-01-05');  assert r->>'mensagem' = g, '2: ApInvalidez';
   r := public.iniciar_votacao('WAP', pg_temp.cpf(101), '1985-05-05'); assert r->>'mensagem' = g, '2: pessoa da Freso na votação WAP';
@@ -150,13 +153,15 @@ begin
   for cat in select * from jsonb_array_elements(r->'categorias') loop
     select array_agg(nomes->(i::int)->>1 order by nomes->(i::int)->>1) into lst from jsonb_array_elements_text(cat->'candidatos') i;
     lst := coalesce(lst, '{}');
-    if cat->>'codigo' = 'VIM_PARA_FICAR' then assert lst = array['BRUNO BRAGA', 'DIEGO DIAS'], '7: ' || lst::text;
+    if cat->>'codigo' = 'VIM_PARA_FICAR' then assert lst = array['BRUNO BRAGA', 'DIEGO DIAS', 'IRIS ISIDORO'], '7: ' || lst::text;
     elsif cat->>'codigo' in ('LIDERANCA', 'PATROCINADOR') then
-      assert lst = array['BRUNO BRAGA','CARLA CASTRO','DIEGO DIAS','KARINA KLEIN','LUCAS LIMA','MARIA MOURA','NINA NUNES'], '6b: ' || lst::text;
+      assert lst = array['BRUNO BRAGA','CARLA CASTRO','DIEGO DIAS','IRIS ISIDORO','KARINA KLEIN','LUCAS LIMA','MARIA MOURA','NINA NUNES','RUI ROCHA'], '6b: ' || lst::text;
     elsif cat->>'codigo' = 'OURO' then
       assert 'EVA ESTEVES' = any(lst) and 'GIL GOMES' = any(lst), '8: OURO';
       assert not ('ANA ALVES' = any(lst)), '10: auto-voto na lista';
-      assert array_length(lst, 1) = 10, '8: OURO WAP deveria ter 10 (sem Freso), tem ' || array_length(lst, 1);
+      assert 'IRIS ISIDORO' = any(lst), '8: OURO admitido em 01/12 deveria entrar';
+      assert not ('RUI ROCHA' = any(lst)), '8: OURO admitido após 01/12 na lista';
+      assert array_length(lst, 1) = 11, '8: OURO WAP deveria ter 11 (sem Freso), tem ' || array_length(lst, 1);
     elsif cat->>'codigo' = 'HIPO' then assert lst = array['FABIO FARIAS'], '8: HIPO ' || lst::text;
     end if;
   end loop;
@@ -188,6 +193,10 @@ begin
   assert r->>'codigo' = 'cedula_invalida', '9: HIPO fora';
   r := public.registrar_cedula(tok, jsonb_build_object('OURO', jsonb_build_array(pg_temp.pid('HUGO HENRIQUES'))));
   assert r->>'codigo' = 'cedula_invalida', '9: inelegível';
+  r := public.registrar_cedula(tok, jsonb_build_object('OURO', jsonb_build_array(pg_temp.pid('RUI ROCHA'))));
+  assert r->>'codigo' = 'cedula_invalida', '9: OURO admitido após 01/12';
+  r := public.registrar_cedula(tok, jsonb_build_object('VIM_PARA_FICAR', jsonb_build_array(pg_temp.pid('RUI ROCHA'))));
+  assert r->>'codigo' = 'cedula_invalida', '9: VIM admitido após 01/12';
   r := public.registrar_cedula(tok, jsonb_build_object('OURO', jsonb_build_array(pg_temp.pid('PEDRO PRADO'))));
   assert r->>'codigo' = 'cedula_invalida', 'isolamento: WAP votou em pessoa da Freso';
   r := public.registrar_cedula(tok, jsonb_build_object('XYZ', jsonb_build_array(pg_temp.pid('BRUNO BRAGA'))));

@@ -37,7 +37,7 @@
       return { data: {
         empresa: args.p_empresa, nome_eleicao: 'Destaques do Ano 2026 (teste)', status: 'aberta', aberta_agora: true,
         inicio: new Date(agora - 864e5).toISOString(), fim: new Date(agora + 864e5 * 14).toISOString(),
-        data_corte: '2026-11-30', max_por_categoria: MAX,
+        data_corte: '2026-12-01', max_por_categoria: MAX,
         categorias: CATEGORIAS.map(([codigo, nome, escopo, , descricao]) => ({ codigo, nome, escopo, descricao })),
       } };
     }

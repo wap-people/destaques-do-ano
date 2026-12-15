@@ -4,9 +4,9 @@ import {
   cpfValido, mascaraCpf, mascaraData, dataBrParaIso, soDigitos,
   fmtDataHora, nomeBonito, iniciais, chave, CORES_CATEGORIA, abasLiquidas, sairBolha,
   animar, pulsar, confete,
-} from './comum.js?v=20261124e';
+} from './comum.js?v=20261215a';
 
-const REGRAS = 'A votação é exclusiva para colaboradores efetivos admitidos até 30/11/2026. ' +
+const REGRAS = 'A votação é exclusiva para colaboradores efetivos. ' +
   'Colaboradores temporários ou terceiros não podem participar. Cada colaborador pode escolher até três pessoas ' +
   'em cada categoria, representando quem mais se destacou ao longo do ano. O voto é anônimo.';
 // Cada página de votação declara a empresa em <html data-empresa="WAP|FRESO">.

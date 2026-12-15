@@ -27,7 +27,7 @@ O Supabase Free **pausa o projeto após 7 dias sem uso**. Um ou dois dias antes 
 4. Clique em **Gerar prévia** e confira:
    - novos / atualizados / reativados / **desligados** / inelegíveis / ignorados;
    - a tabela **Normalização das unidades** (Antonio Singer, Afonso Pena, Externo e Home Office viram **Matriz**);
-   - a lista de inelegíveis com o motivo (aprendiz, estagiário, temporário, admitido após 30/11/2026).
+   - a lista de inelegíveis com o motivo (aprendiz, estagiário, temporário, terceiro, aposentado por invalidez).
 5. Se aparecer o alerta vermelho de **muitos desligamentos**, pare e confira se é a planilha certa.
 6. Clique em **Confirmar importação**.
 
