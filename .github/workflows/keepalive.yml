@@ -39,7 +39,7 @@ jobs:
               -H "apikey: $ANON" -H "Authorization: Bearer $ANON" \
               -H 'Content-Type: application/json' -d '{"p_empresa":"WAP"}') || code=000
             if [ "$code" = "200" ]; then
-              echo "OK ($code): status $(grep -o '"status":"[a-z]*"' resp.json)"
+              echo "OK ($code): status $(grep -oE '"status": *"[a-z]+"' resp.json)"
               exit 0
             fi
             echo "Tentativa $i: HTTP $code"; sleep 20
